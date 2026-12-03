@@ -90,6 +90,9 @@ export default class SingularInstance extends InstanceBase {
 					const controlNode = { id: element.id + NODE_SEPARATOR + node.id, label }
 
 					switch (node.type) {
+						case 'gradient':
+							// No documented payload format for gradients, so they are not offered as text fields
+							break
 						case 'number':
 							controlnodes.push(controlNode)
 							numbers.push(controlNode)

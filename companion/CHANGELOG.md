@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - API URLs with a trailing slash, a query string or surrounding spaces are now read correctly.
 - The Update Color Field action no longer throws on a value it cannot parse.
+- Gradient fields are no longer listed in the Update Control Node action, which sent them text they cannot use.
 - The example API URL in the help text now uses the correct `/apiv2/controlapps/` path.
 
 ### Removed
