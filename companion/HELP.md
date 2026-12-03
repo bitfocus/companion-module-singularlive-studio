@@ -12,3 +12,9 @@ Singular delivers revolutionary cloud-based technology to live graphic overlays.
   - Example URL: `https://app.singular.live/apiv2/controlapps/172pQ2N1HLagEeayAci0Z4`
   - Example Token: `172pQ2N1HLagEeayAci0Z4`
 - In Companion, add the URL / Token to the module settings under "API URL / Token"
+
+### Compositions and renaming
+
+- Actions store the composition's id, so they keep working when a composition is renamed in Singular.
+- Buttons made with a version before 3.0.0 hold the composition's name as an expression. They still work, but stop working if the composition is renamed. Pick the composition from the dropdown again, or click Learn, to switch them to the id.
+- The Update Selection Field action always uses the composition's name.

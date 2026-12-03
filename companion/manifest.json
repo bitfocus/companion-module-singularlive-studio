@@ -1,4 +1,6 @@
 {
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
 	"id": "singularlive-studio",
 	"name": "singularlive-studio",
 	"shortname": "singular",
@@ -9,12 +11,12 @@
 	"bugs": "https://github.com/bitfocus/companion-module-singularlive-studio/issues",
 	"maintainers": [
 		{
-			"name": "Fredrik Mediå",
-			"email": "fredrik.mediaa@gmail.com"
+			"name": "Bitfocus AS",
+			"email": "connections@bitfocus.io"
 		},
 		{
-			"name": "Bryce Seifert",
-			"email": "bryceapps@icloud.com"
+			"name": "Fredrik Mediå",
+			"email": "fredrik.mediaa@gmail.com"
 		}
 	],
 	"legacyIds": [],

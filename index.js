@@ -1,9 +1,12 @@
-import { InstanceBase, runEntrypoint } from '@companion-module/base'
+import { InstanceBase } from '@companion-module/base'
 
 import { getActions } from './actions.js'
 import api, { NODE_SEPARATOR, SingularApiError } from './lib/api.js'
+import { UpgradeScripts } from './upgrades.js'
 
-class SingularInstance extends InstanceBase {
+export { UpgradeScripts }
+
+export default class SingularInstance extends InstanceBase {
 	constructor(internal) {
 		super(internal)
 	}
@@ -54,7 +57,7 @@ class SingularInstance extends InstanceBase {
 			try {
 				await this.SingularLive.Connect()
 			} catch (err) {
-				if (err instanceof SingularApiError && err.status === 404) throw new Error('Invalid token')
+				if (err instanceof SingularApiError && err.status === 404) throw new Error('Invalid token', { cause: err })
 				throw err
 			}
 
@@ -71,7 +74,7 @@ class SingularInstance extends InstanceBase {
 			for (const element of elements) {
 				if (!element.name) continue
 
-				compositions.push({ id: element.name, label: element.name })
+				compositions.push({ id: element.id, label: element.name })
 
 				// Duplicate titles within a composition get the node id appended, including the first occurrence
 				const titles = new Set()
@@ -83,10 +86,8 @@ class SingularInstance extends InstanceBase {
 
 				for (const node of element.nodes) {
 					const nodeLabel = duplicateTitles.has(node.title) ? `${node.title} (${node.id})` : node.title
-					const controlNode = {
-						id: element.name + NODE_SEPARATOR + node.id,
-						label: element.name + ' / ' + nodeLabel,
-					}
+					const label = element.name + ' / ' + nodeLabel
+					const controlNode = { id: element.id + NODE_SEPARATOR + node.id, label }
 
 					switch (node.type) {
 						case 'number':
@@ -106,8 +107,11 @@ class SingularInstance extends InstanceBase {
 							colors.push(controlNode)
 							break
 						case 'selection':
+							// Selection fields are keyed by composition name, as each node's choice is stored under an
+							// option named after it, which an upgrade script cannot rename without the composition ids
 							selections.push({
-								...controlNode,
+								id: element.name + NODE_SEPARATOR + node.id,
+								label,
 								selections: node.selections?.map((selection) => ({
 									id: selection.id,
 									label: selection.title,
@@ -146,5 +150,3 @@ class SingularInstance extends InstanceBase {
 		}
 	}
 }
-
-runEntrypoint(SingularInstance, [])

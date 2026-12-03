@@ -7,15 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-02
+
 ### Added
 
+- Any action option can be set with an expression.
+- Composition and control node dropdowns have a Learn button that switches a button made with an earlier version from the composition's name to its id.
 - Animate Toggle action, which toggles a composition between its In and Out states.
 - Increase Number Field action, which increases a number control node by a given amount.
 - Start command for the Update Time Control Field action.
 
 ### Changed
 
-- Compositions are now targeted by their subcomposition id rather than their name, so compositions sharing a name and the root composition are targeted reliably. Existing buttons keep working.
+- **Breaking:** requires Companion 4.3 or later, as the module now uses Companion module API 2.0.
+- Composition and control node dropdowns now store the composition's id rather than its name, so buttons keep working when a composition is renamed. The Update Selection Field action still stores the name.
+- Buttons made with an earlier version keep working: the composition name they hold becomes an expression giving that name. Pick the composition again, or use Learn, to make them use the id.
+- Requests always target compositions by subcomposition id, so compositions sharing a name and the root composition are targeted reliably.
 - Color fields are sent as an `rgba(...)` string, a format documented by the Singular API.
 - Failed requests are now reported: rate limiting (HTTP 429) shows a warning with the time until the limit resets, other API errors show an error, and network failures show a connection failure.
 - An invalid or missing token is now reported in the connection status.
@@ -123,7 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checkbox and button control node support.
 - Connection by API URL or token, replacing email and password.
 
-[Unreleased]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.2...HEAD
+[Unreleased]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.2...v3.0.0
 [2.1.2]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.0.1...v2.1.0
