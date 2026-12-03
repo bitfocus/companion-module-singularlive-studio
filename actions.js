@@ -1,33 +1,32 @@
-export function getActions(compositions, controlnodes, buttons, checkboxes, timers, selections, colors) {
+export function getActions(compositions, controlnodes, numbers, buttons, checkboxes, timers, selections, colors) {
+	const compositionOption = {
+		type: 'dropdown',
+		label: 'Composition',
+		id: 'comp',
+		choices: compositions,
+		default: compositions?.[0]?.id,
+	}
+
 	return {
 		animateIn: {
 			name: 'Animate In',
-			options: [
-				{
-					type: 'dropdown',
-					label: 'Composition',
-					id: 'comp',
-					choices: compositions,
-					default: compositions?.[0]?.id,
-				},
-			],
+			options: [compositionOption],
 			callback: async (action) => {
-				await this.SingularLive.animateIn(action.options.comp)
+				await this.callApi(() => this.SingularLive.animateIn(action.options.comp))
 			},
 		},
 		animateOut: {
 			name: 'Animate Out',
-			options: [
-				{
-					type: 'dropdown',
-					label: 'Composition',
-					id: 'comp',
-					choices: compositions,
-					default: compositions?.[0]?.id,
-				},
-			],
+			options: [compositionOption],
 			callback: async (action) => {
-				await this.SingularLive.animateOut(action.options.comp)
+				await this.callApi(() => this.SingularLive.animateOut(action.options.comp))
+			},
+		},
+		animateToggle: {
+			name: 'Animate Toggle',
+			options: [compositionOption],
+			callback: async (action) => {
+				await this.callApi(() => this.SingularLive.animateToggle(action.options.comp))
 			},
 		},
 		updateControlNode: {
@@ -48,8 +47,31 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 				},
 			],
 			callback: async (action) => {
-				let parsedValue = await this.parseVariablesInString(action.options.value)
-				await this.SingularLive.updateControlNode(action.options.controlnode, parsedValue)
+				const parsedValue = await this.parseVariablesInString(action.options.value)
+				await this.callApi(() => this.SingularLive.updateControlNode(action.options.controlnode, parsedValue))
+			},
+		},
+		increaseNumberNode: {
+			name: 'Increase Number Field',
+			options: [
+				{
+					type: 'dropdown',
+					label: 'Control Node',
+					id: 'controlnode',
+					choices: numbers,
+					default: numbers?.[0]?.id,
+				},
+				{
+					type: 'textinput',
+					useVariables: true,
+					label: 'Increase by',
+					id: 'value',
+					default: '1',
+				},
+			],
+			callback: async (action) => {
+				const parsedValue = await this.parseVariablesInString(action.options.value)
+				await this.callApi(() => this.SingularLive.increaseNumber(action.options.controlnode, parsedValue))
 			},
 		},
 		updateButtonNode: {
@@ -64,7 +86,7 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 				},
 			],
 			callback: async (action) => {
-				await this.SingularLive.updateButtonNode(action.options.controlnode)
+				await this.callApi(() => this.SingularLive.updateButtonNode(action.options.controlnode))
 			},
 		},
 		updateCheckboxNode: {
@@ -84,7 +106,7 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 				},
 			],
 			callback: async (action) => {
-				await this.SingularLive.updateCheckboxNode(action.options.controlnode, action.options.value)
+				await this.callApi(() => this.SingularLive.updateCheckboxNode(action.options.controlnode, action.options.value))
 			},
 		},
 		updateTimerNode: {
@@ -102,24 +124,16 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 					label: 'Action',
 					id: 'value',
 					choices: [
-						{
-							id: 'play',
-							label: 'Play',
-						},
-						{
-							id: 'pause',
-							label: 'Pause',
-						},
-						{
-							id: 'reset',
-							label: 'Reset',
-						},
+						{ id: 'start', label: 'Start' },
+						{ id: 'play', label: 'Play' },
+						{ id: 'pause', label: 'Pause' },
+						{ id: 'reset', label: 'Reset' },
 					],
 					default: 'play',
 				},
 			],
 			callback: async (action) => {
-				await this.SingularLive.updateTimer(action.options.controlnode, action.options.value)
+				await this.callApi(() => this.SingularLive.updateTimer(action.options.controlnode, action.options.value))
 			},
 		},
 		updateSelectionNode: {
@@ -143,9 +157,8 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 				})),
 			],
 			callback: async (action) => {
-				await this.SingularLive.updateControlNode(
-					action.options.controlnode,
-					action.options[action.options.controlnode],
+				await this.callApi(() =>
+					this.SingularLive.updateControlNode(action.options.controlnode, action.options[action.options.controlnode]),
 				)
 			},
 		},
@@ -169,37 +182,22 @@ export function getActions(compositions, controlnodes, buttons, checkboxes, time
 				},
 			],
 			callback: async (action) => {
-				let color = action.options.value
-				let values = color.match(/\(([^()]*)\)/g)
-				let colorArray = []
-				if (values[0]) {
-					values[0] = values[0].replace('(', '')
-					values[0] = values[0].replace(')', '')
-					colorArray = values[0].split(',')
-				}
-				if (colorArray.length == 4) {
-					let colorData = {
-						r: colorArray[0],
-						g: colorArray[1],
-						b: colorArray[2],
-						a: colorArray[3],
-					}
-					await this.SingularLive.updateColorNode(action.options.controlnode, colorData)
-				}
+				// The picker's rgba() string is one of the colour formats the API accepts as is
+				await this.callApi(() => this.SingularLive.updateColorNode(action.options.controlnode, action.options.value))
 			},
 		},
 		takeOutAllOutput: {
 			name: 'Take Out All Output',
 			options: [],
 			callback: async () => {
-				await this.SingularLive.takeOutAllOutput()
+				await this.callApi(() => this.SingularLive.takeOutAllOutput())
 			},
 		},
 		refreshComposition: {
 			name: 'Refresh Composition',
 			options: [],
 			callback: async () => {
-				await this.SingularLive.refreshComposition()
+				await this.callApi(() => this.SingularLive.refreshComposition())
 			},
 		},
 	}

@@ -1,7 +1,7 @@
 import { InstanceBase, runEntrypoint } from '@companion-module/base'
 
 import { getActions } from './actions.js'
-import api from './lib/api.js'
+import api, { NODE_SEPARATOR, SingularApiError } from './lib/api.js'
 
 class SingularInstance extends InstanceBase {
 	constructor(internal) {
@@ -47,138 +47,103 @@ class SingularInstance extends InstanceBase {
 		try {
 			this.SingularLive = new api(config.apiurl)
 
-			await this.SingularLive.Connect().catch((err) => {
-				if (err.toString().toLowerCase() == 'not found') {
-					const str = config.apiurl
-						? 'Invalid token'
-						: 'This module requires an API URL or token. See help for details.'
-					this.log('warn', str)
-					throw new Error(str)
-				} else {
-					this.log('warn', err)
-					throw new Error(err)
-				}
-			})
+			if (!this.SingularLive.token) {
+				throw new Error('This module requires an API URL or token. See help for details.')
+			}
+
+			try {
+				await this.SingularLive.Connect()
+			} catch (err) {
+				if (err instanceof SingularApiError && err.status === 404) throw new Error('Invalid token')
+				throw err
+			}
 
 			const compositions = []
 			const controlnodes = []
+			const numbers = []
 			const buttons = []
 			const checkboxes = []
 			const timers = []
 			const selections = []
 			const colors = []
 
-			await this.SingularLive.getElements()
-				.then((res) => {
-					for (let i = 0; i < res.length; i++) {
-						if (res[i].name) {
-							compositions.push({
-								id: res[i].name,
-								label: res[i].name,
-							})
-							if (res[i].nodes) {
-								// Keep track of seen titles, and add duplictaes to a set.
-								// This is done before looping through the nodes so the 1st appearance
-								// of a duplicate title also has the id appended
-								const titles = new Set()
-								const duplicateTitles = new Set()
+			const elements = await this.SingularLive.getElements()
+			for (const element of elements) {
+				if (!element.name) continue
 
-								let nodes = res[i].nodes.reduce((r, c) => {
-									const title = Object.values(c)[0].title
-									const titleSeenBefore = titles.has(title)
-									if (titleSeenBefore) {
-										duplicateTitles.add(title)
-									} else {
-										titles.add(title)
-									}
-									return Object.assign(r, c)
-								}, {})
+				compositions.push({ id: element.name, label: element.name })
 
-								const nodeIds = Object.keys(nodes)
-								for (let j = 0; j < nodeIds.length; j++) {
-									const node = nodes[nodeIds[j]]
-									const nodeLabel = duplicateTitles.has(node.title) ? `${node.title} (${node.id})` : node.title
+				// Duplicate titles within a composition get the node id appended, including the first occurrence
+				const titles = new Set()
+				const duplicateTitles = new Set()
+				for (const node of element.nodes) {
+					if (titles.has(node.title)) duplicateTitles.add(node.title)
+					titles.add(node.title)
+				}
 
-									const controlNode = {
-										id: res[i].name + '&!&!&' + node.id,
-										label: res[i].name + ' / ' + nodeLabel,
-									}
-
-									switch (node.type) {
-										case 'text':
-										case 'number':
-										case 'textarea':
-										case 'image':
-											controlnodes.push(controlNode)
-											break
-										case 'button':
-											buttons.push(controlNode)
-											break
-										case 'timecontrol':
-											timers.push(controlNode)
-											break
-										case 'checkbox':
-											checkboxes.push(controlNode)
-											break
-										case 'color':
-											colors.push(controlNode)
-											break
-										case 'selection':
-											selections.push({
-												...controlNode,
-												selections: node.selections?.map((selection) => ({
-													id: selection.id,
-													label: selection.title,
-												})),
-											})
-											break
-										default:
-											controlnodes.push(controlNode)
-									}
-								}
-							}
-						}
+				for (const node of element.nodes) {
+					const nodeLabel = duplicateTitles.has(node.title) ? `${node.title} (${node.id})` : node.title
+					const controlNode = {
+						id: element.name + NODE_SEPARATOR + node.id,
+						label: element.name + ' / ' + nodeLabel,
 					}
-				})
-				.catch((err) => {
-					this.log('debug', err)
-					this.log('warn', err.toString())
-					throw new Error(err)
-				})
+
+					switch (node.type) {
+						case 'number':
+							controlnodes.push(controlNode)
+							numbers.push(controlNode)
+							break
+						case 'button':
+							buttons.push(controlNode)
+							break
+						case 'timecontrol':
+							timers.push(controlNode)
+							break
+						case 'checkbox':
+							checkboxes.push(controlNode)
+							break
+						case 'color':
+							colors.push(controlNode)
+							break
+						case 'selection':
+							selections.push({
+								...controlNode,
+								selections: node.selections?.map((selection) => ({
+									id: selection.id,
+									label: selection.title,
+								})),
+							})
+							break
+						default:
+							controlnodes.push(controlNode)
+					}
+				}
+			}
 
 			this.setActionDefinitions(
-				getActions.bind(this)(compositions, controlnodes, buttons, checkboxes, timers, selections, colors),
+				getActions.bind(this)(compositions, controlnodes, numbers, buttons, checkboxes, timers, selections, colors),
 			)
 
 			this.updateStatus('ok')
 		} catch (e) {
-			this.log('debug', e.message)
-			this.updateStatus('connection_failure')
+			this.log('warn', e.message)
+			this.updateStatus('connection_failure', e.message)
 		}
 	}
 
-	handleConnectionError() {
-		this.log('error', 'Singular.Live connection lost')
-		this.updateStatus('connection_failure')
-	}
-
-	handleError(error) {
-		if (error.code === 'ECONNREFUSED') {
-			return this.handleConnectionError()
-		} else {
-			this.log('error', error.message)
-			this.log('debug', error)
+	/** Runs an API call from an action, reporting failures in the log and the connection status */
+	async callApi(fn) {
+		try {
+			await fn()
+			this.updateStatus('ok')
+		} catch (e) {
+			this.log('warn', `Singular request failed: ${e.message}`)
+			if (e instanceof SingularApiError) {
+				this.updateStatus(e.status === 429 ? 'unknown_warning' : 'unknown_error', e.message)
+			} else {
+				this.updateStatus('connection_failure', e.message)
+			}
 		}
-	}
-
-	action({ action, options }) {
-		this[action](options)
-			.then(() => {
-				this.updateStatus('ok')
-			})
-			.catch((e) => {
-				this.handleError(e)
-			})
 	}
 }
 

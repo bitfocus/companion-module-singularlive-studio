@@ -15,12 +15,11 @@
 		"lint": "yarn lint:raw ."
 	},
 	"dependencies": {
-		"@companion-module/base": "~1.11.3",
-		"eslint": "^9.26.0",
-		"node-fetch": "^3.3.2"
+		"@companion-module/base": "~1.11.3"
 	},
 	"devDependencies": {
 		"@companion-module/tools": "^2.8.0",
+		"eslint": "^9.26.0",
 		"prettier": "^3.4.2"
 	},
 	"engines": {
