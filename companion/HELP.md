@@ -4,12 +4,13 @@
 
 ### Configuration
 
-- This connection requires an API URL or API TOKEN
-- In the Control application, navigate to the 'Manage Access' settings window
-- Generate the URL/TOKEN. It should look like one of the following examples
-  - Example URL: `https://app.singular.live/apiv2/controlapps/172pQ2N1HLagEeayAci0Z4`
-  - Example Token: `172pQ2N1HLagEeayAci0Z4`
-- Add the URL / Token to the connection settings under "API URL / Token"
+- This connection requires the App URL, API URL or API Token of a Control application
+- In the Control application, open the 'Manage Access' settings window
+- Copy any one of the three. They all contain the same token:
+  - App URL: `https://app.singular.live/control/172pQ2N1HLagEeayAci0Z4`
+  - API URL: `https://app.singular.live/apiv2/controlapps/172pQ2N1HLagEeayAci0Z4/control`
+  - API Token: `172pQ2N1HLagEeayAci0Z4`
+- Paste it into the connection settings under "App URL, API URL or API Token"
 
 ### Compositions and Renaming
 

@@ -29,12 +29,12 @@ export default class SingularInstance extends InstanceBase {
 				width: 12,
 				label: 'Information',
 				value:
-					'This module requires an API URL or token. This is generated in the Manage Access settings window from the Control application.',
+					'This module requires the App URL, API URL or API Token from the Manage Access settings window in the Control application. Any of the three works.',
 			},
 			{
 				type: 'textinput',
 				id: 'apiurl',
-				label: 'API URL / Token',
+				label: 'App URL, API URL or API Token',
 				width: 12,
 				default: '',
 			},
@@ -51,7 +51,7 @@ export default class SingularInstance extends InstanceBase {
 			this.SingularLive = new api(config.apiurl)
 
 			if (!this.SingularLive.token) {
-				throw new Error('This module requires an API URL or token. See help for details.')
+				throw new Error('This module requires an App URL, API URL or API Token. See help for details.')
 			}
 
 			try {

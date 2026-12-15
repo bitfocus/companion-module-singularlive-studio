@@ -5,7 +5,15 @@ All notable changes to this module are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.1] - 2026-12-15
+
+### Changed
+
+- The connection setting is now labeled "App URL, API URL or API Token", matching the Manage Access window, and the help shows an example of each.
+
+### Fixed
+
+- The API URL from the Manage Access window (`.../controlapps/<token>/control`) now works. Previously the module read `control` as the token.
 
 ## [3.0.0] - 2026-12-02
 
@@ -131,7 +139,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Checkbox and button control node support.
 - Connection by API URL or token, replacing email and password.
 
-[Unreleased]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v3.0.1...HEAD
+[3.0.1]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.2...v3.0.0
 [2.1.2]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.1...v2.1.2
 [2.1.1]: https://github.com/bitfocus/companion-module-singularlive-studio/compare/v2.1.0...v2.1.1
